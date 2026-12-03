@@ -4,6 +4,8 @@ info:
   title: Neotoma API
   version: 2.0-oas3
   description: |-
+    > ⚠️ **API v1.5 will be discontinued in June 2027.** Please move your requests to the v2.0 endpoints before then.
+
     Neotoma is funded by the *National Sciences Foundation* of the United States ([Award 1948962](https://nsf.gov/awardsearch/showAward?AWD_ID=1948926)).
     
     The [Neotoma Paleoecology Database](https://www.neotomadb.org) is a global database of fossils  from the last 5.2 million years. All fossil records in Neotoma are reported with metadata that  places the sample in space and in time, and provides additional information about taxonomy,  publication history, and the models that are used to estimate the sample age.
