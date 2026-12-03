@@ -132,7 +132,20 @@ function checkObject (req, res, query, value, outobj) {
  */
 function allIntegers(ids) {
   return ids === null || typeof ids === 'undefined' ||
-    (Array.isArray(ids) && ids.every(Number.isInteger));
+    (Array.isArray(ids) && ids.every(inIntRange));
+}
+
+// Neotoma ids are 32-bit integers in the database. A larger value would only
+// fail there (or lose precision while being parsed), so it is rejected up front.
+const MAXINTID = 2147483647;
+
+/**
+ * True for an integer that fits the database's 32-bit id columns.
+ * @param {any} x A parsed id.
+ * @return {boolean}
+ */
+function inIntRange(x) {
+  return Number.isSafeInteger(x) && x <= MAXINTID;
 }
 
 /**
@@ -164,7 +177,8 @@ function badRequest(res, message) {
 function integerParam(req, res, next, value, name) {
   const tokens = String(value).split(',').map((x) => x.trim())
       .filter((x) => x !== '');
-  if (tokens.length > 0 && tokens.every((x) => /^\d+$/.test(x))) {
+  if (tokens.length > 0 &&
+      tokens.every((x) => /^\d+$/.test(x) && inIntRange(Number(x)))) {
     // Hand the routes the cleaned list, so "24,25," does not reach commaSep or
     // the database with an empty last element.
     req.params[name] = tokens.join(',');

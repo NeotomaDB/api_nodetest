@@ -1710,6 +1710,9 @@ taxa:
     highertaxonid:
       format: int32
       type: integer
+    notes:
+      nullable: true
+      type: string
     publication:
       nullable: true
       type: string

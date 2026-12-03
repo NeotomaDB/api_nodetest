@@ -375,7 +375,9 @@ function datasetquery(req, res, next) {
     }
 
     if (outobj.datasetid !== null) {
-      if (outobj.datasetid[0] === 'db') {
+      // Only the bare `db` value is the documented /datasets/db style call.
+      // A mixed list such as "db,12" must reach the integer check below.
+      if (outobj.datasetid.length === 1 && outobj.datasetid[0] === 'db') {
         outobj.datasetid = null;
       }
     }

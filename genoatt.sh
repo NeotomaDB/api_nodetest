@@ -24,7 +24,7 @@ HELP
 
 run_oatt() {
 
-    rm ./test/v*.js
+    rm -f ./test/v*.js
     oatts generate --host $remote -m $scheme -s ./openapi.yaml -w test
     yarn dlx eslint --quiet --fix ./test > genoatt.log
 

@@ -326,27 +326,6 @@ datasettypeSingleQuery:
       - geochronologic
       - loss-on-ignition
       - pollen
-# The key must stay `datasettypeQuery`: the neotoma2 R package derives its accepted
-# argument names from the component key minus the `Query` suffix, so any other key
-# (e.g. `datasettypeListQuery`) turns the R argument into `datasettypelist`.
-datasettypeQuery:
-  description: Neotoma contains data for a number of dataset types (see /dbtables/datasettypes).  This returns a subset of data types. Several types can be given as a comma separated list (pollen,diatom).
-  in: query
-  name: datasettype
-  required: false
-  style: form
-  explode: false
-  schema:
-    type: array
-    items:
-      type: string
-      enum:
-        - geochronologic
-        - loss-on-ignition
-        - pollen
-    example:
-      - pollen
-      - diatom
       - plant macrofossil
       - vertebrate fauna
       - macroinvertebrate
@@ -384,6 +363,64 @@ datasettypeQuery:
       - dinoflagellates
       - diatom bottom sample
       - Metabarcoding aeDNA
+# The key must stay `datasettypeQuery`: the neotoma2 R package derives its accepted
+# argument names from the component key minus the `Query` suffix, so any other key
+# (e.g. `datasettypeListQuery`) turns the R argument into `datasettypelist`.
+datasettypeQuery:
+  description: Neotoma contains data for a number of dataset types (see /dbtables/datasettypes).  This returns a subset of data types. Several types can be given as a comma separated list (pollen,diatom).
+  in: query
+  name: datasettype
+  required: false
+  style: form
+  explode: false
+  schema:
+    type: array
+    items:
+      type: string
+      enum:
+        - geochronologic
+        - loss-on-ignition
+        - pollen
+        - plant macrofossil
+        - vertebrate fauna
+        - macroinvertebrate
+        - pollen surface sample
+        - insect
+        - ostracode
+        - water chemistry
+        - diatom
+        - ostracode surface sample
+        - diatom surface sample
+        - geochemistry
+        - physical sedimentology
+        - charcoal
+        - testate amoebae
+        - X-ray fluorescence (XRF)
+        - X-ray diffraction (XRD)
+        - energy dispersive X-ray spectroscopy (EDS/EDX)
+        - biomarker
+        - modern plant biomarker
+        - phytolith
+        - specimen stable isotope
+        - paleomagnetic,biochemistry
+        - modern biochemistry
+        - organic carbon
+        - insect modern
+        - chironomid
+        - stable isotope
+        - testate amoebae surface sample
+        - charcoal surface sample
+        - cladocera
+        - diatom top-bottom
+        - microcharcoal
+        - macrocharcoal
+        - pollen trap
+        - dinoflagellates
+        - diatom bottom sample
+        - Metabarcoding aeDNA
+    example:
+      - pollen
+      - diatom
 ecolGroupQuery:
   description: The ecological group of interest for the Neotoma taxon (from the Neotoma ecolgrouptypes table)
   in: query

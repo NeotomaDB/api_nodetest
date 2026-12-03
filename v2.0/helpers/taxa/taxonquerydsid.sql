@@ -1,6 +1,7 @@
 SELECT DISTINCT tx.taxonid,
        tx.taxonname,
        tx.author AS author,
+       tx.notes AS notes,
        ecg.ecolgroupid AS ecolgroup,
        CASE WHEN tx.extinct = FALSE THEN 'extant'
             WHEN tx.extinct = TRUE THEN 'extinct'

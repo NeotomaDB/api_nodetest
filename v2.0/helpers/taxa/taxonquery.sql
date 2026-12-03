@@ -2,6 +2,7 @@ SELECT DISTINCT txa.taxonid,
        txa.taxoncode,
        txa.taxonname,
        txa.author AS author,
+       txa.notes AS notes,
        ecg.ecolgroupid AS ecolgroup,
        txa.highertaxonid,
        CASE WHEN txa.extinct = false THEN 'extant'
