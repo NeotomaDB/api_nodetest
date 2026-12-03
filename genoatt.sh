@@ -14,7 +14,7 @@ This bash script also performs some text replacement to account for issues in th
 Options:
     [none]      build the mocha tests and exit (targets localhost:3001 — local production mode)
     -h          display this help and exit
-    -t          build the tests and run "npm test"
+    -t          build the tests and run "yarn test"
     -l          build the tests for the LOCAL DEV server at localhost:3005 (NODE_ENV=development)
     -d          build the tests for the remote development server at api-dev.
     -p          build the tests for the remote production server at api.neotomadb.org

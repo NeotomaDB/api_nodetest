@@ -5,4 +5,4 @@ COPY package.json yarn.lock .yarnrc.yml ./
 RUN yarn install --immutable
 COPY . .
 EXPOSE 3001
-CMD ["npm", "start"]
+CMD ["yarn", "start"]
