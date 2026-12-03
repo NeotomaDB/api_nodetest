@@ -59,6 +59,6 @@ export APIPATH='http://localhost:3001/'
      esac
  done
 
+# This must stay the last command: its exit status (non-zero when a test fails)
+# is the script's, which is what CI looks at.
 run_mocha
-
-shift "$((OPTIND-1))"   # Discard the options and sentinel --

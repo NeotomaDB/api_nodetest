@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+  </head>
+  <body>
+    <h1><%= title %></h1>
+    <h2><%= error.status %></h2>
+    <h3><%= error.message %></h3>
+    <% if (showStack) { %><pre><%= error.stack %></pre><% } %>
+  </body>
+</html>

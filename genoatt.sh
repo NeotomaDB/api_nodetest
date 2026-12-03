@@ -25,7 +25,12 @@ HELP
 run_oatt() {
 
     rm -f ./test/v*.js
-    oatts generate --host $remote -m $scheme -s ./openapi.yaml -w test
+    # Stop here if no tests were generated. The suite would otherwise run only the
+    # hand-written tests and pass, because the generated ones are not in git.
+    if ! oatts generate --host $remote -m $scheme -s ./openapi.yaml -w test || ! ls ./test/v*-test.js > /dev/null 2>&1; then
+        echo "genoatt.sh: could not generate the tests from openapi.yaml" >&2
+        exit 1
+    fi
     yarn dlx eslint --quiet --fix ./test > genoatt.log
 
     # oatts is a bit silly in picking its variables.  We need to make sure that we're
@@ -95,7 +100,7 @@ if [ $test -eq 1 ]; then
     echo Waiting for API to rebuild before tests \(3s\)
     sleep 3s
     yarn test
-    exit 0
+    exit $?
 fi
 
  shift "$((OPTIND-1))"   # Discard the options and sentinel --

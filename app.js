@@ -153,7 +153,7 @@ const healthwatch = require('./v2.0/routes/healthwatch');
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
-app.set('view engine', 'jade');
+app.set('view engine', 'ejs');
 
 
 // optionally, re-factor route paths here to strip version string and
@@ -202,13 +202,18 @@ app.use('/v2.0/dbtables', v2dbtables);
 
 // error handler
 app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
+  // The stack trace goes to the server log. It holds server file paths, so the
+  // page shows it only on a development machine.
+  console.error(err.stack || err);
   res.locals.message = err.message;
-  // res.locals.error = process.env.NODE_ENV === 'development' ? err : {};
 
   // render the error page
   res.status(err.status || 500);
-  res.render('error', {title: 'Function error', error: err});
+  res.render('error', {
+    title: 'Function error',
+    error: err,
+    showStack: process.env.NODE_ENV === 'development',
+  });
 });
 
 app.all('*', function(req, res) {
