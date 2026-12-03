@@ -1,6 +1,7 @@
 'use strict';
 
 const {sql} = require('../../../src/neotomaapi.js');
+const {isNdbTable} = require('../../../src/ndbtables.js');
 
 const dbtablesQuery = sql('../v1.5/helpers/dbtables/dbtablesQuery.sql');
 
@@ -83,7 +84,16 @@ function dbtables(req, res, next) {
     spacer: ' ',
   };
 
-  db.any(query, qryParams)
+  const allowed = req.params.table ?
+    isNdbTable(db, tableName) : Promise.resolve(true);
+
+  allowed
+      .then(function(isAllowed) {
+        if (!isAllowed) {
+          throw new Error(`relation "ndb.${tableName}" does not exist`);
+        }
+        return db.any(query, qryParams);
+      })
       .then(function(data) {
       // console.log('the dbtables query: ' + query);
         res.status(200)

@@ -1,6 +1,7 @@
 'use strict';
 // Returns the data tables:
 const {getparam, ifUndef} = require('../../../src/neotomaapi.js');
+const {isNdbTable} = require('../../../src/ndbtables.js');
 
 /**
  * Get a Neotoma table, or metadata about the table:
@@ -13,7 +14,8 @@ function dbtables(req, res, next) {
   const paramgrab = getparam(req);
   let outobj = {};
   if (!paramgrab.success) {
-    res.status(500)
+    // Without the return a second response is attempted, which stops Node.
+    return res.status(500)
         .json({
           status: 'failure',
           data: null,
@@ -31,21 +33,31 @@ function dbtables(req, res, next) {
   }
   let query = '';
   if (outobj.table) {
-    outobj.table = 'ndb.' + outobj.table.toLowerCase().replace(/\s/g, '');
-    query = 'SELECT * FROM ${table:raw} ' +
+    outobj.table = outobj.table.toLowerCase().replace(/\s/g, '');
+    query = 'SELECT * FROM ndb.${table:name} ' +
             'OFFSET (CASE WHEN ${offset} IS NULL THEN 0 ELSE ${offset} END) ' +
             'LIMIT (CASE WHEN ${limit} IS NULL THEN 25 ELSE ${limit} END)';
     if (outobj.count) {
       if (outobj.count.toLowerCase() === 'true') {
-        query = 'SELECT COUNT(*) FROM ${table:raw};';
+        query = 'SELECT COUNT(*) FROM ndb.${table:name};';
       }
     }
   } else {
     query = "SELECT tablename FROM pg_tables WHERE schemaname='ndb';";
   }
 
-  db.any(query, outobj)
-      .then(function(data, queryTable) {
+  const allowed = outobj.table ?
+    isNdbTable(db, outobj.table) : Promise.resolve(true);
+
+  allowed
+      .then(function(isAllowed) {
+        if (!isAllowed) {
+          // Answered by the 'does not exist' branch below.
+          throw new Error(`relation "ndb.${outobj.table}" does not exist`);
+        }
+        return db.any(query, outobj);
+      })
+      .then(function(data) {
         if (outobj.table) {
           data = data;
         } else {

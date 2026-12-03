@@ -1,5 +1,6 @@
 // get global database object
 const { ifUndef, getparam } = require('../../src/neotomaapi.js');
+const { isNdbTable } = require('../../src/ndbtables.js');
 
 module.exports = {
   ndbtable: getNDBtable,
@@ -15,7 +16,7 @@ function getNDBtable (req, res, next) {
   let paramgrab = getparam(req)
 
   if (!paramgrab.success) {
-    res.status(500)
+    return res.status(500)
       .json({
         status: 'failure',
         data: null,
@@ -31,7 +32,7 @@ function getNDBtable (req, res, next) {
   }
 
   if (!outobj.table) {
-    res.status(500)
+    return res.status(500)
       .json({
         status: 'failure',
         data: null,
@@ -48,7 +49,13 @@ function getNDBtable (req, res, next) {
   }
   console.log(outobj)
 
-  db.query("SELECT * FROM ndb.${table:name} LIMIT ${limit} OFFSET ${offset};", outobj)
+  isNdbTable(db, outobj.table)
+    .then(function (isAllowed) {
+      if (!isAllowed) {
+        throw new Error(`relation "ndb.${outobj.table}" does not exist`);
+      }
+      return db.query("SELECT * FROM ndb.${table:name} LIMIT ${limit} OFFSET ${offset};", outobj);
+    })
     .then(function (data) {
       res.status(200)
         .json({
