@@ -23,7 +23,7 @@ const siteKeys = ['siteid', 'sitename', 'altitude', 'latitudenorth',
   'latitudesouth', 'longitudeeast', 'longitudewest', 'collectionunits'];
 const unitKeys = ['collectionunitid', 'collunitname', 'handle', 'datasets'];
 const datasetKeys = ['datasetid', 'samples'];
-const sampleKeys = ['sampleid', 'analysisunitid'];
+const sampleKeys = ['sampleid', 'analysisunitid', 'ages'];
 const ageKeys = ['sampleageid', 'chronologyid', 'chronologyname', 'age',
   'ageolder', 'ageyounger'];
 
@@ -51,9 +51,8 @@ function flatten(data) {
 /**
  * Check the shape of a whole response, level by level.
  * @param {array} data The `data` of a response.
- * @param {boolean} withAges True for the /ages routes.
  */
-function checkShape(data, withAges) {
+function checkShape(data) {
   for (const agg of data) {
     expect(agg).to.have.all.keys(aggKeys);
     expect(agg.sites).to.have.length.greaterThan(0);
@@ -64,11 +63,8 @@ function checkShape(data, withAges) {
         for (const dataset of unit.datasets) {
           expect(dataset).to.have.all.keys(datasetKeys);
           for (const sample of dataset.samples) {
-            expect(sample).to.have.all.keys(
-                withAges ? sampleKeys.concat('ages') : sampleKeys);
-            if (withAges) {
-              for (const age of sample.ages) expect(age).to.have.all.keys(ageKeys);
-            }
+            expect(sample).to.have.all.keys(sampleKeys);
+            for (const age of sample.ages) expect(age).to.have.all.keys(ageKeys);
           }
         }
       }
@@ -114,7 +110,7 @@ describe('Samples of aggregate datasets, by name:', function() {
       const data = res.body.data;
       expect(data).to.have.length(1);
       expect(data[0].aggregatedatasetname.toLowerCase()).to.include(name);
-      checkShape(data, false);
+      checkShape(data);
       checkNoRepeats(data);
       expect(flatten(data)).to.have.length(42);
     });
@@ -135,7 +131,7 @@ describe('Samples of aggregate datasets, by name:', function() {
     // "salinity" matches aggregates 11 and 12, which have many samples per site.
     return api.get(byName('salinity', '&limit=1000')).expect(200).then((res) => {
       expect(res.body.data.map((a) => a.aggregatedatasetid)).to.have.members([11, 12]);
-      checkShape(res.body.data, false);
+      checkShape(res.body.data);
       checkNoRepeats(res.body.data);
     });
   });
@@ -169,6 +165,25 @@ describe('Samples of aggregate datasets, by name:', function() {
         .then((res) => expect(flatten(res.body.data)).to.have.length(25));
   });
 
+  it('gives each sample an empty `ages` when the aggregate has no chronology.', function() {
+    return api.get(byName(name, '&limit=100')).expect(200).then((res) => {
+      const samples = flatten(res.body.data);
+      expect(samples).to.have.length(42);
+      for (const {sample} of samples) expect(sample.ages).to.deep.equal([]);
+    });
+  });
+
+  it('gives each sample its age in the aggregate chronology.', function() {
+    return api.get(byName('wahl', '&limit=100')).expect(200).then((res) => {
+      checkShape(res.body.data);
+      for (const {sample} of flatten(res.body.data)) {
+        expect(sample.ages).to.have.length(1);
+        expect(sample.ages[0].age).to.be.a('number');
+        expect(sample.ages[0].chronologyname).to.be.a('string');
+      }
+    });
+  });
+
   for (const text of ['%', '\\', 'o\'brien', 'no aggregate has this name']) {
     it(`"${text}" is plain text: nothing matches.`, function() {
       return api.get(byName(text)).expect(200)
@@ -197,37 +212,6 @@ describe('Samples of aggregate datasets, by name:', function() {
   }
 });
 
-describe('Samples of aggregate datasets, by name, with ages:', function() {
-  this.timeout(30000);
-
-  it('gives each sample an empty `ages` when the aggregate has no chronology.', function() {
-    return api.get(base + 'samples/ages?limit=100&aggdatasetname=' +
-      encodeURIComponent(name)).expect(200).then((res) => {
-      checkShape(res.body.data, true);
-      checkNoRepeats(res.body.data);
-      const samples = flatten(res.body.data);
-      expect(samples).to.have.length(42);
-      for (const {sample} of samples) expect(sample.ages).to.deep.equal([]);
-    });
-  });
-
-  it('gives each sample its age in the aggregate chronology.', function() {
-    return api.get(base + 'samples/ages?limit=100&aggdatasetname=wahl')
-        .expect(200).then((res) => {
-          checkShape(res.body.data, true);
-          for (const {sample} of flatten(res.body.data)) {
-            expect(sample.ages).to.have.length(1);
-            expect(sample.ages[0].age).to.be.a('number');
-            expect(sample.ages[0].chronologyname).to.be.a('string');
-          }
-        });
-  });
-
-  it('is refused with 400 without a name.', function() {
-    return api.get(base + 'samples/ages').expect(400);
-  });
-});
-
 describe('Samples of aggregate datasets, by identifier:', function() {
   this.timeout(30000);
 
@@ -235,7 +219,7 @@ describe('Samples of aggregate datasets, by identifier:', function() {
     return api.get(base + '3/samples?limit=100').expect(200).then((res) => {
       expect(res.body.data).to.have.length(1);
       expect(res.body.data[0].aggregatedatasetid).to.equal(3);
-      checkShape(res.body.data, false);
+      checkShape(res.body.data);
       checkNoRepeats(res.body.data);
       expect(flatten(res.body.data)).to.have.length(24);
     });
@@ -258,7 +242,7 @@ describe('Samples of aggregate datasets, by identifier:', function() {
         .then((res) => expect(flatten(res.body.data)).to.have.length(10));
   });
 
-  for (const path of ['abc/samples', '1,x/samples', 'abc/samples/ages']) {
+  for (const path of ['abc/samples', '1,x/samples']) {
     it(`is refused with 400: ${path}`, function() {
       return api.get(base + path).expect(400);
     });
@@ -269,16 +253,16 @@ describe('Samples of aggregate datasets, by identifier:', function() {
   });
 });
 
-describe('Samples of aggregate datasets, by identifier, with ages:', function() {
+describe('Ages of the samples of an aggregate dataset:', function() {
   this.timeout(30000);
 
-  // The query once joined the ages of the aggregate to every sample, which
+  // The age query once joined the ages of the aggregate to every sample, which
   // returned samples x ages rows (11025 for aggregate 11, not 105).
   for (const [id, samples] of [[3, 24], [11, 105]]) {
     it(`aggregate ${id}: ${samples} samples, each with one age.`, function() {
-      return api.get(base + id + '/samples/ages?limit=10000').expect(200)
+      return api.get(base + id + '/samples?limit=10000').expect(200)
           .then((res) => {
-            checkShape(res.body.data, true);
+            checkShape(res.body.data);
             checkNoRepeats(res.body.data);
             const all = flatten(res.body.data);
             expect(all).to.have.length(samples);
@@ -294,20 +278,10 @@ describe('Samples of aggregate datasets, by identifier, with ages:', function() 
             }
           });
     });
-
-    it(`aggregate ${id}: the same samples with and without ages.`, function() {
-      return Promise.all([
-        api.get(base + id + '/samples?limit=10000').expect(200),
-        api.get(base + id + '/samples/ages?limit=10000').expect(200),
-      ]).then(([plain, ages]) => {
-        const ids = (res) => flatten(res.body.data).map((x) => x.sample.sampleid);
-        expect(ids(ages)).to.deep.equal(ids(plain));
-      });
-    });
   }
 
   it('limit counts samples, not sample and age pairs.', function() {
-    return api.get(base + '11/samples/ages?limit=7').expect(200)
+    return api.get(base + '11/samples?limit=7').expect(200)
         .then((res) => expect(flatten(res.body.data)).to.have.length(7));
   });
 });
@@ -318,6 +292,12 @@ describe('The existing aggregate dataset route is unchanged:', function() {
   it('returns datasets for an aggregate dataset.', function() {
     return api.get(base + '3').expect(200)
         .then((res) => expect(res.body.data).to.have.length.greaterThan(0));
+  });
+
+  it('there is no separate /ages route.', function() {
+    return api.get(base + '3/samples/ages').expect((res) => {
+      expect(res.status).to.not.equal(200);
+    });
   });
 
   it('"samples" is not read as an identifier.', function() {

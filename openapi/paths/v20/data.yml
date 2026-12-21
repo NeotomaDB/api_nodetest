@@ -264,6 +264,9 @@
       The result is an array with one object per aggregate dataset. Each holds its sites, each site its collection
       units, each collection unit its datasets, and each dataset its samples (`analysisunitid` is per sample), so that
       the aggregate dataset's name and order type, and the site and collection unit information, are given once.
+      Each sample has a list `ages`: its age in each chronology of the aggregate dataset (`age`, `ageolder`,
+      `ageyounger`, `chronologyid`, `chronologyname`, `sampleageid`). The list is empty when the aggregate dataset
+      has no chronology.
       `limit` (default 25, at most 10000) and `offset` count samples, in order of aggregate dataset and sample, so the
       samples of one site or dataset can continue on the next page; a page with fewer samples than `limit` is the last
       page. A `limit` or `offset` that is not an integer in range is answered with HTTP 400.
@@ -283,35 +286,6 @@
     tags:
       - Dataset metadata
       - v2.0
-/v2.0/data/aggregatedatasets/samples/ages:
-  get:
-    description: >-
-      As `/v2.0/data/aggregatedatasets/samples`, and also returns the age of each sample in the chronology of the
-      aggregate dataset as the list `ages` of each sample (`age`, `ageolder`, `ageyounger`, `chronologyid`, `chronologyname`,
-      `sampleageid`), one entry per chronology of its aggregate dataset. `ages` is empty for the samples of an aggregate
-      dataset without a chronology.
-      The result is an array with one object per aggregate dataset. Each holds its sites, each site its collection
-      units, each collection unit its datasets, and each dataset its samples (`analysisunitid` is per sample), so that
-      the aggregate dataset's name and order type, and the site and collection unit information, are given once.
-      `limit` (default 25, at most 10000) and `offset` count samples, in order of aggregate dataset and sample, so the
-      samples of one site or dataset can continue on the next page; a page with fewer samples than `limit` is the last
-      page. A `limit` or `offset` that is not an integer in range is answered with HTTP 400.
-    parameters:
-      - $ref: '#/components/parameters/aggdatasetnameQuery'
-      - $ref: '#/components/parameters/limitParam'
-      - $ref: '#/components/parameters/offsetParam'
-    responses:
-      '200':
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/aggregatesampleageresponse'
-        description: >-
-          An array with one object per aggregate dataset (an empty array when nothing matches).
-    summary: Samples of aggregate datasets, found by name, with ages.
-    tags:
-      - Dataset metadata
-      - v2.0
 /v2.0/data/aggregatedatasets/{aggdatasetid}/samples:
   get:
     description: >-
@@ -320,6 +294,9 @@
       The result is an array with one object per aggregate dataset. Each holds its sites, each site its collection
       units, each collection unit its datasets, and each dataset its samples (`analysisunitid` is per sample), so that
       the aggregate dataset's name and order type, and the site and collection unit information, are given once.
+      Each sample has a list `ages`: its age in each chronology of the aggregate dataset (`age`, `ageolder`,
+      `ageyounger`, `chronologyid`, `chronologyname`, `sampleageid`). The list is empty when the aggregate dataset
+      has no chronology.
       `limit` (default 25, at most 10000) and `offset` count samples, in order of aggregate dataset and sample, so the
       samples of one site or dataset can continue on the next page; a page with fewer samples than `limit` is the last
       page. A `limit` or `offset` that is not an integer in range is answered with HTTP 400.
@@ -336,35 +313,6 @@
         description: >-
           An array with one object per aggregate dataset (an empty array when nothing matches).
     summary: Samples of an aggregate dataset, found by identifier.
-    tags:
-      - Dataset metadata
-      - v2.0
-/v2.0/data/aggregatedatasets/{aggdatasetid}/samples/ages:
-  get:
-    description: >-
-      As `/v2.0/data/aggregatedatasets/{aggdatasetid}/samples`, and also returns the age of each sample in the
-      chronology of the aggregate dataset as the list `ages` of each sample (`age`, `ageolder`, `ageyounger`, `chronologyid`, `chronologyname`,
-      `sampleageid`), one entry per chronology of its aggregate dataset. `ages` is empty for the samples of an aggregate
-      dataset without a chronology.
-      The result is an array with one object per aggregate dataset. Each holds its sites, each site its collection
-      units, each collection unit its datasets, and each dataset its samples (`analysisunitid` is per sample), so that
-      the aggregate dataset's name and order type, and the site and collection unit information, are given once.
-      `limit` (default 25, at most 10000) and `offset` count samples, in order of aggregate dataset and sample, so the
-      samples of one site or dataset can continue on the next page; a page with fewer samples than `limit` is the last
-      page. A `limit` or `offset` that is not an integer in range is answered with HTTP 400.
-    parameters:
-      - $ref: '#/components/parameters/aggdatasetidPath'
-      - $ref: '#/components/parameters/limitParam'
-      - $ref: '#/components/parameters/offsetParam'
-    responses:
-      '200':
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/aggregatesampleageresponse'
-        description: >-
-          An array with one object per aggregate dataset (an empty array when nothing matches).
-    summary: Samples of an aggregate dataset, found by identifier, with ages.
     tags:
       - Dataset metadata
       - v2.0

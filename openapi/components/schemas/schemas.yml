@@ -4,8 +4,15 @@ address:
   nullable: true
   type: string
 aggregatesample:
-  description: A sample of an aggregate dataset.
+  description: A sample of an aggregate dataset, with its ages.
   properties:
+    ages:
+      description: >-
+        The age of the sample in each chronology of the aggregate dataset. Empty when the aggregate dataset
+        has no chronology.
+      items:
+        $ref: '#/components/schemas/aggregatesampleage'
+      type: array
     analysisunitid:
       description: Identifier of the analysis unit of the sample.
       nullable: true
@@ -35,21 +42,10 @@ aggregatesampleage:
     sampleageid:
       type: integer
   type: object
-aggregatesamplewithages:
-  allOf:
-    - $ref: '#/components/schemas/aggregatesample'
-    - description: >-
-        A sample with its ages. `ages` is empty when the aggregate dataset has no chronology.
-      properties:
-        ages:
-          items:
-            $ref: '#/components/schemas/aggregatesampleage'
-          type: array
-      type: object
 aggregatedatasetsamples:
   description: >-
-    An aggregate dataset with its samples, grouped by site, collection unit and dataset, so that what
-    belongs to the aggregate dataset, a site or a collection unit is given once.
+    An aggregate dataset with its samples and their ages, grouped by site, collection unit and dataset, so
+    that what belongs to the aggregate dataset, a site or a collection unit is given once.
   properties:
     aggregatedatasetid:
       description: Identifier of the aggregate dataset.
@@ -115,74 +111,6 @@ aggregatedatasetsamples:
         type: object
       type: array
   type: object
-aggregatedatasetsamplesages:
-  description: >-
-    As aggregatedatasetsamples, with the ages of each sample.
-  properties:
-    aggregatedatasetid:
-      description: Identifier of the aggregate dataset.
-      type: integer
-    aggregatedatasetname:
-      description: Name of the aggregate dataset.
-      type: string
-    aggregateordertypeid:
-      description: Identifier of the order type of the aggregate dataset.
-      nullable: true
-      type: integer
-    sites:
-      description: The sites that have samples in the aggregate dataset (in the requested page).
-      items:
-        properties:
-          altitude:
-            description: Site altitude, in metres.
-            nullable: true
-            type: integer
-          collectionunits:
-            items:
-              properties:
-                collectionunitid:
-                  type: integer
-                collunitname:
-                  description: Name of the collection unit.
-                  nullable: true
-                  type: string
-                datasets:
-                  items:
-                    properties:
-                      datasetid:
-                        type: integer
-                      samples:
-                        items:
-                          $ref: '#/components/schemas/aggregatesamplewithages'
-                        type: array
-                    type: object
-                  type: array
-                handle:
-                  description: Handle of the collection unit.
-                  nullable: true
-                  type: string
-              type: object
-            type: array
-          latitudenorth:
-            nullable: true
-            type: number
-          latitudesouth:
-            nullable: true
-            type: number
-          longitudeeast:
-            nullable: true
-            type: number
-          longitudewest:
-            nullable: true
-            type: number
-          siteid:
-            type: integer
-          sitename:
-            nullable: true
-            type: string
-        type: object
-      type: array
-  type: object
 aggregatesampleresponse:
   properties:
     data:
@@ -194,17 +122,7 @@ aggregatesampleresponse:
     status:
       $ref: '#/components/schemas/status'
   type: object
-aggregatesampleageresponse:
-  properties:
-    data:
-      items:
-        $ref: '#/components/schemas/aggregatedatasetsamplesages'
-      type: array
-    message:
-      $ref: '#/components/schemas/message'
-    status:
-      $ref: '#/components/schemas/status'
-  type: object
+
 ageold:
   description: For records where the ages are obtained from a model, or have an assigned range, `ageold` represents the older bound of the age range.
   example: 1000

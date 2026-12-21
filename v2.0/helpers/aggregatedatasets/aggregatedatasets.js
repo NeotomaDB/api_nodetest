@@ -3,7 +3,6 @@
 const {sql, badRequest} = require('../../../src/neotomaapi.js');
 
 const samplessql = sql('../v2.0/helpers/aggregatedatasets/aggregatesamples.sql');
-const samplesagessql = sql('../v2.0/helpers/aggregatedatasets/aggregatesamplesages.sql');
 
 const DEFAULT_LIMIT = 25;
 const MAX_LIMIT = 10000;
@@ -79,16 +78,15 @@ function entry(map, key, make) {
 }
 
 /**
- * Group flat rows (one per sample, or per sample and age) into
+ * Group flat rows (one per sample and age) into
  * aggregate dataset > sites > collection units > datasets > samples, so that
  * what belongs to a site, a collection unit or an aggregate dataset is said
  * once. The order of the rows is kept.
- * @param {array} rows Rows of aggregatesamples.sql or aggregatesamplesages.sql.
- * @param {boolean} withAges True when the rows carry ages: each sample then
- * gets an `ages` list (empty when its aggregate dataset has no chronology).
+ * @param {array} rows Rows of aggregatesamples.sql. Each sample gets an `ages`
+ * list (empty when its aggregate dataset has no chronology).
  * @return {array} One object per aggregate dataset.
  */
-function nest(rows, withAges) {
+function nest(rows) {
   const aggs = new Map();
   for (const r of rows) {
     const agg = entry(aggs, r.aggregatedatasetid, () => ({
@@ -118,11 +116,9 @@ function nest(rows, withAges) {
       samples: new Map(),
     }));
     const sample = entry(dataset.samples, r.sampleid, () => {
-      const out = {sampleid: r.sampleid, analysisunitid: r.analysisunitid};
-      if (withAges) out.ages = [];
-      return out;
+      return {sampleid: r.sampleid, analysisunitid: r.analysisunitid, ages: []};
     });
-    if (withAges && r.sampleageid !== null) {
+    if (r.sampleageid !== null) {
       sample.ages.push({
         sampleageid: r.sampleageid,
         chronologyid: r.chronologyid,
@@ -146,14 +142,13 @@ function nest(rows, withAges) {
 }
 
 /**
- * Return the samples of aggregate datasets, nested by site, collection unit
- * and dataset.
+ * Return the samples of aggregate datasets, with their ages, nested by site,
+ * collection unit and dataset.
  * @param {string} query The SQL to run.
- * @param {boolean} withAges True when the SQL also returns ages.
  * @param {boolean} byId True when the aggregate datasets are chosen by id.
  * @return {function} An Express handler.
  */
-function samplesHandler(query, withAges, byId) {
+function samplesHandler(query, byId) {
   return function(req, res) {
     const params = samplesParams(req, res, byId);
     if (params === null) return;
@@ -162,7 +157,7 @@ function samplesHandler(query, withAges, byId) {
           res.status(200)
               .json({
                 status: 'success',
-                data: nest(data, withAges),
+                data: nest(data),
                 message: 'Retrieved aggregate dataset samples',
               });
         })
@@ -177,7 +172,5 @@ function samplesHandler(query, withAges, byId) {
   };
 }
 
-module.exports.samplesbyname = samplesHandler(samplessql, false, false);
-module.exports.samplesbyid = samplesHandler(samplessql, false, true);
-module.exports.samplesagesbyname = samplesHandler(samplesagessql, true, false);
-module.exports.samplesagesbyid = samplesHandler(samplesagessql, true, true);
+module.exports.samplesbyname = samplesHandler(samplessql, false);
+module.exports.samplesbyid = samplesHandler(samplessql, true);

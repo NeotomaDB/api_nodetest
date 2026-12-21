@@ -239,14 +239,6 @@ module.exports = {
     const agg = require('../helpers/aggregatedatasets/aggregatedatasets.js');
     agg.samplesbyid(req, res, next);
   },
-  aggregatesamplesagesbyname: function(req, res, next) {
-    const agg = require('../helpers/aggregatedatasets/aggregatedatasets.js');
-    agg.samplesagesbyname(req, res, next);
-  },
-  aggregatesamplesagesbyid: function(req, res, next) {
-    const agg = require('../helpers/aggregatedatasets/aggregatedatasets.js');
-    agg.samplesagesbyid(req, res, next);
-  },
   // AEDNA
   aednasequences: function(req, res, next) {
     const aedna = require('../helpers/aedna/aedna.js');

@@ -41,12 +41,8 @@ router.post(['/sites/:siteid/datasets',
 // "samples" is not read as an :aggdatasetid.
 router.get('/aggregatedatasets/samples', cacheSuccesses,
     handlers.aggregatesamplesbyname);
-router.get('/aggregatedatasets/samples/ages', cacheSuccesses,
-    handlers.aggregatesamplesagesbyname);
 router.get('/aggregatedatasets/:aggdatasetid/samples', cacheSuccesses,
     handlers.aggregatesamplesbyid);
-router.get('/aggregatedatasets/:aggdatasetid/samples/ages', cacheSuccesses,
-    handlers.aggregatesamplesagesbyid);
 router.get('/aggregatedatasets/:aggdatasetid', handlers.aggregatedatasets);
 
 router.get('/datasets/:datasetid/chronologies', handlers.chronologiesbydsid);
