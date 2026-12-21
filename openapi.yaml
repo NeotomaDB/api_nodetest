@@ -349,7 +349,7 @@ components:
         type: string
     aggdatasetnameQuery:
       description: >-
-        Part of the name of an aggregate dataset, in any capitalization (for example `northern transect` matches
+        Part of the name of an aggregate dataset, in any capitalisation (for example `northern transect` matches
         "McAndrews northern Great Plains surface samples, northern transect"). The text is matched as plain text
         anywhere in the name, so `%` and `_` are not wildcards. Required, 1 to 200 characters; a missing or empty value
         is answered with HTTP 400.
@@ -871,7 +871,51 @@ components:
       nullable: true
       type: string
     aggregatesample:
-      description: One sample of an aggregate dataset, with the collection unit and site it comes from.
+      description: A sample of an aggregate dataset.
+      properties:
+        analysisunitid:
+          description: Identifier of the analysis unit of the sample.
+          nullable: true
+          type: integer
+        sampleid:
+          type: integer
+      type: object
+    aggregatesampleage:
+      description: The age of a sample in a chronology of the aggregate dataset.
+      properties:
+        age:
+          nullable: true
+          type: number
+        ageolder:
+          nullable: true
+          type: number
+        ageyounger:
+          nullable: true
+          type: number
+        chronologyid:
+          nullable: true
+          type: integer
+        chronologyname:
+          description: Name of the chronology of the aggregate dataset.
+          nullable: true
+          type: string
+        sampleageid:
+          type: integer
+      type: object
+    aggregatesamplewithages:
+      allOf:
+        - $ref: '#/components/schemas/aggregatesample'
+        - description: A sample with its ages. `ages` is empty when the aggregate dataset has no chronology.
+          properties:
+            ages:
+              items:
+                $ref: '#/components/schemas/aggregatesampleage'
+              type: array
+          type: object
+    aggregatedatasetsamples:
+      description: >-
+        An aggregate dataset with its samples, grouped by site, collection unit and dataset, so that what belongs to the
+        aggregate dataset, a site or a collection unit is given once.
       properties:
         aggregatedatasetid:
           description: Identifier of the aggregate dataset.
@@ -883,79 +927,132 @@ components:
           description: Identifier of the order type of the aggregate dataset.
           nullable: true
           type: integer
-        altitude:
-          description: Site altitude, in metres.
-          nullable: true
-          type: integer
-        analysisunitid:
-          description: Identifier of the analysis unit of the sample.
-          nullable: true
-          type: integer
-        collectionunitid:
-          type: integer
-        collunitname:
-          description: Name of the collection unit.
-          nullable: true
-          type: string
-        datasetid:
-          description: Identifier of the dataset the sample belongs to.
-          type: integer
-        handle:
-          description: Handle of the collection unit.
-          nullable: true
-          type: string
-        latitudenorth:
-          nullable: true
-          type: number
-        latitudesouth:
-          nullable: true
-          type: number
-        longitudeeast:
-          nullable: true
-          type: number
-        longitudewest:
-          nullable: true
-          type: number
-        sampleid:
-          type: integer
-        siteid:
-          type: integer
-        sitename:
-          nullable: true
-          type: string
+        sites:
+          description: The sites that have samples in the aggregate dataset (in the requested page).
+          items:
+            properties:
+              altitude:
+                description: Site altitude, in metres.
+                nullable: true
+                type: integer
+              collectionunits:
+                items:
+                  properties:
+                    collectionunitid:
+                      type: integer
+                    collunitname:
+                      description: Name of the collection unit.
+                      nullable: true
+                      type: string
+                    datasets:
+                      items:
+                        properties:
+                          datasetid:
+                            type: integer
+                          samples:
+                            items:
+                              $ref: '#/components/schemas/aggregatesample'
+                            type: array
+                        type: object
+                      type: array
+                    handle:
+                      description: Handle of the collection unit.
+                      nullable: true
+                      type: string
+                  type: object
+                type: array
+              latitudenorth:
+                nullable: true
+                type: number
+              latitudesouth:
+                nullable: true
+                type: number
+              longitudeeast:
+                nullable: true
+                type: number
+              longitudewest:
+                nullable: true
+                type: number
+              siteid:
+                type: integer
+              sitename:
+                nullable: true
+                type: string
+            type: object
+          type: array
       type: object
-    aggregatesampleage:
-      allOf:
-        - $ref: '#/components/schemas/aggregatesample'
-        - description: >-
-            An aggregate sample with its age in the chronology of the aggregate dataset. The age fields are null for
-            samples of an aggregate dataset that has no chronology.
-          properties:
-            age:
-              nullable: true
-              type: number
-            ageolder:
-              nullable: true
-              type: number
-            ageyounger:
-              nullable: true
-              type: number
-            chronologyid:
-              nullable: true
-              type: integer
-            chronologyname:
-              description: Name of the chronology of the aggregate dataset.
-              nullable: true
-              type: string
-            sampleageid:
-              nullable: true
-              type: integer
-          type: object
+    aggregatedatasetsamplesages:
+      description: As aggregatedatasetsamples, with the ages of each sample.
+      properties:
+        aggregatedatasetid:
+          description: Identifier of the aggregate dataset.
+          type: integer
+        aggregatedatasetname:
+          description: Name of the aggregate dataset.
+          type: string
+        aggregateordertypeid:
+          description: Identifier of the order type of the aggregate dataset.
+          nullable: true
+          type: integer
+        sites:
+          description: The sites that have samples in the aggregate dataset (in the requested page).
+          items:
+            properties:
+              altitude:
+                description: Site altitude, in metres.
+                nullable: true
+                type: integer
+              collectionunits:
+                items:
+                  properties:
+                    collectionunitid:
+                      type: integer
+                    collunitname:
+                      description: Name of the collection unit.
+                      nullable: true
+                      type: string
+                    datasets:
+                      items:
+                        properties:
+                          datasetid:
+                            type: integer
+                          samples:
+                            items:
+                              $ref: '#/components/schemas/aggregatesamplewithages'
+                            type: array
+                        type: object
+                      type: array
+                    handle:
+                      description: Handle of the collection unit.
+                      nullable: true
+                      type: string
+                  type: object
+                type: array
+              latitudenorth:
+                nullable: true
+                type: number
+              latitudesouth:
+                nullable: true
+                type: number
+              longitudeeast:
+                nullable: true
+                type: number
+              longitudewest:
+                nullable: true
+                type: number
+              siteid:
+                type: integer
+              sitename:
+                nullable: true
+                type: string
+            type: object
+          type: array
+      type: object
     aggregatesampleresponse:
       properties:
         data:
           items:
-            $ref: '#/components/schemas/aggregatesample'
+            $ref: '#/components/schemas/aggregatedatasetsamples'
           type: array
         message:
           $ref: '#/components/schemas/message'
@@ -966,7 +1063,7 @@ components:
       properties:
         data:
           items:
-            $ref: '#/components/schemas/aggregatesampleage'
+            $ref: '#/components/schemas/aggregatedatasetsamplesages'
           type: array
         message:
           $ref: '#/components/schemas/message'
@@ -3487,10 +3584,14 @@ paths:
     get:
       description: >-
         Returns the samples of the aggregate datasets whose name contains the text given in `aggdatasetname`
-        (case-insensitive), one row per sample, with the collection unit and site of each sample. For example,
-        `aggdatasetname=northern transect` returns the 42 samples of aggregate dataset 1. Rows are ordered by aggregate
-        dataset and sample, and are paged with `limit` (default 25, at most 10000) and `offset`; a page shorter than
-        `limit` is the last page. A `limit` or `offset` that is not an integer in range is answered with HTTP 400.
+        (case-insensitive), grouped by site, collection unit and dataset. For example, `aggdatasetname=northern
+        transect` returns aggregate dataset 1 with its 42 samples. The result is an array with one object per aggregate
+        dataset. Each holds its sites, each site its collection units, each collection unit its datasets, and each
+        dataset its samples (`analysisunitid` is per sample), so that the aggregate dataset's name and order type, and
+        the site and collection unit information, are given once. `limit` (default 25, at most 10000) and `offset` count
+        samples, in order of aggregate dataset and sample, so the samples of one site or dataset can continue on the
+        next page; a page with fewer samples than `limit` is the last page. A `limit` or `offset` that is not an integer
+        in range is answered with HTTP 400.
       parameters:
         - $ref: '#/components/parameters/aggdatasetnameQuery'
         - $ref: '#/components/parameters/limitParam'
@@ -3501,7 +3602,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/aggregatesampleresponse'
-          description: An array with one object per sample (an empty array when nothing matches).
+          description: An array with one object per aggregate dataset (an empty array when nothing matches).
       summary: Samples of aggregate datasets, found by name.
       tags:
         - Dataset metadata
@@ -3510,11 +3611,15 @@ paths:
     get:
       description: >-
         As `/v2.0/data/aggregatedatasets/samples`, and also returns the age of each sample in the chronology of the
-        aggregate dataset (`age`, `ageolder`, `ageyounger`, `chronologyid`, `chronologyname`, `sampleageid`). A sample
-        appears once per chronology of its aggregate dataset. Samples of an aggregate dataset without a chronology are
-        kept, with null ages. Rows are ordered by aggregate dataset and sample, and are paged with `limit` (default 25,
-        at most 10000) and `offset`; a page shorter than `limit` is the last page. A `limit` or `offset` that is not an
-        integer in range is answered with HTTP 400.
+        aggregate dataset as the list `ages` of each sample (`age`, `ageolder`, `ageyounger`, `chronologyid`,
+        `chronologyname`, `sampleageid`), one entry per chronology of its aggregate dataset. `ages` is empty for the
+        samples of an aggregate dataset without a chronology. The result is an array with one object per aggregate
+        dataset. Each holds its sites, each site its collection units, each collection unit its datasets, and each
+        dataset its samples (`analysisunitid` is per sample), so that the aggregate dataset's name and order type, and
+        the site and collection unit information, are given once. `limit` (default 25, at most 10000) and `offset` count
+        samples, in order of aggregate dataset and sample, so the samples of one site or dataset can continue on the
+        next page; a page with fewer samples than `limit` is the last page. A `limit` or `offset` that is not an integer
+        in range is answered with HTTP 400.
       parameters:
         - $ref: '#/components/parameters/aggdatasetnameQuery'
         - $ref: '#/components/parameters/limitParam'
@@ -3525,7 +3630,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/aggregatesampleageresponse'
-          description: An array with one object per sample (an empty array when nothing matches).
+          description: An array with one object per aggregate dataset (an empty array when nothing matches).
       summary: Samples of aggregate datasets, found by name, with ages.
       tags:
         - Dataset metadata
@@ -3534,10 +3639,13 @@ paths:
     get:
       description: >-
         Returns the samples of the aggregate dataset(s) with the given identifier (one integer, or a comma separated
-        list), one row per sample, with the collection unit and site of each sample. A malformed identifier is answered
-        with HTTP 400. Rows are ordered by aggregate dataset and sample, and are paged with `limit` (default 25, at most
-        10000) and `offset`; a page shorter than `limit` is the last page. A `limit` or `offset` that is not an integer
-        in range is answered with HTTP 400.
+        list), grouped by site, collection unit and dataset. A malformed identifier is answered with HTTP 400. The
+        result is an array with one object per aggregate dataset. Each holds its sites, each site its collection units,
+        each collection unit its datasets, and each dataset its samples (`analysisunitid` is per sample), so that the
+        aggregate dataset's name and order type, and the site and collection unit information, are given once. `limit`
+        (default 25, at most 10000) and `offset` count samples, in order of aggregate dataset and sample, so the samples
+        of one site or dataset can continue on the next page; a page with fewer samples than `limit` is the last page. A
+        `limit` or `offset` that is not an integer in range is answered with HTTP 400.
       parameters:
         - $ref: '#/components/parameters/aggdatasetidPath'
         - $ref: '#/components/parameters/limitParam'
@@ -3548,7 +3656,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/aggregatesampleresponse'
-          description: An array with one object per sample (an empty array when nothing matches).
+          description: An array with one object per aggregate dataset (an empty array when nothing matches).
       summary: Samples of an aggregate dataset, found by identifier.
       tags:
         - Dataset metadata
@@ -3557,11 +3665,15 @@ paths:
     get:
       description: >-
         As `/v2.0/data/aggregatedatasets/{aggdatasetid}/samples`, and also returns the age of each sample in the
-        chronology of the aggregate dataset (`age`, `ageolder`, `ageyounger`, `chronologyid`, `chronologyname`,
-        `sampleageid`). A sample appears once per chronology of its aggregate dataset. Samples of an aggregate dataset
-        without a chronology are kept, with null ages. Rows are ordered by aggregate dataset and sample, and are paged
-        with `limit` (default 25, at most 10000) and `offset`; a page shorter than `limit` is the last page. A `limit`
-        or `offset` that is not an integer in range is answered with HTTP 400.
+        chronology of the aggregate dataset as the list `ages` of each sample (`age`, `ageolder`, `ageyounger`,
+        `chronologyid`, `chronologyname`, `sampleageid`), one entry per chronology of its aggregate dataset. `ages` is
+        empty for the samples of an aggregate dataset without a chronology. The result is an array with one object per
+        aggregate dataset. Each holds its sites, each site its collection units, each collection unit its datasets, and
+        each dataset its samples (`analysisunitid` is per sample), so that the aggregate dataset's name and order type,
+        and the site and collection unit information, are given once. `limit` (default 25, at most 10000) and `offset`
+        count samples, in order of aggregate dataset and sample, so the samples of one site or dataset can continue on
+        the next page; a page with fewer samples than `limit` is the last page. A `limit` or `offset` that is not an
+        integer in range is answered with HTTP 400.
       parameters:
         - $ref: '#/components/parameters/aggdatasetidPath'
         - $ref: '#/components/parameters/limitParam'
@@ -3572,7 +3684,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/aggregatesampleageresponse'
-          description: An array with one object per sample (an empty array when nothing matches).
+          description: An array with one object per aggregate dataset (an empty array when nothing matches).
       summary: Samples of an aggregate dataset, found by identifier, with ages.
       tags:
         - Dataset metadata

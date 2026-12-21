@@ -4,8 +4,52 @@ address:
   nullable: true
   type: string
 aggregatesample:
+  description: A sample of an aggregate dataset.
+  properties:
+    analysisunitid:
+      description: Identifier of the analysis unit of the sample.
+      nullable: true
+      type: integer
+    sampleid:
+      type: integer
+  type: object
+aggregatesampleage:
+  description: The age of a sample in a chronology of the aggregate dataset.
+  properties:
+    age:
+      nullable: true
+      type: number
+    ageolder:
+      nullable: true
+      type: number
+    ageyounger:
+      nullable: true
+      type: number
+    chronologyid:
+      nullable: true
+      type: integer
+    chronologyname:
+      description: Name of the chronology of the aggregate dataset.
+      nullable: true
+      type: string
+    sampleageid:
+      type: integer
+  type: object
+aggregatesamplewithages:
+  allOf:
+    - $ref: '#/components/schemas/aggregatesample'
+    - description: >-
+        A sample with its ages. `ages` is empty when the aggregate dataset has no chronology.
+      properties:
+        ages:
+          items:
+            $ref: '#/components/schemas/aggregatesampleage'
+          type: array
+      type: object
+aggregatedatasetsamples:
   description: >-
-    One sample of an aggregate dataset, with the collection unit and site it comes from.
+    An aggregate dataset with its samples, grouped by site, collection unit and dataset, so that what
+    belongs to the aggregate dataset, a site or a collection unit is given once.
   properties:
     aggregatedatasetid:
       description: Identifier of the aggregate dataset.
@@ -17,79 +61,133 @@ aggregatesample:
       description: Identifier of the order type of the aggregate dataset.
       nullable: true
       type: integer
-    altitude:
-      description: Site altitude, in metres.
-      nullable: true
-      type: integer
-    analysisunitid:
-      description: Identifier of the analysis unit of the sample.
-      nullable: true
-      type: integer
-    collectionunitid:
-      type: integer
-    collunitname:
-      description: Name of the collection unit.
-      nullable: true
-      type: string
-    datasetid:
-      description: Identifier of the dataset the sample belongs to.
-      type: integer
-    handle:
-      description: Handle of the collection unit.
-      nullable: true
-      type: string
-    latitudenorth:
-      nullable: true
-      type: number
-    latitudesouth:
-      nullable: true
-      type: number
-    longitudeeast:
-      nullable: true
-      type: number
-    longitudewest:
-      nullable: true
-      type: number
-    sampleid:
-      type: integer
-    siteid:
-      type: integer
-    sitename:
-      nullable: true
-      type: string
+    sites:
+      description: The sites that have samples in the aggregate dataset (in the requested page).
+      items:
+        properties:
+          altitude:
+            description: Site altitude, in metres.
+            nullable: true
+            type: integer
+          collectionunits:
+            items:
+              properties:
+                collectionunitid:
+                  type: integer
+                collunitname:
+                  description: Name of the collection unit.
+                  nullable: true
+                  type: string
+                datasets:
+                  items:
+                    properties:
+                      datasetid:
+                        type: integer
+                      samples:
+                        items:
+                          $ref: '#/components/schemas/aggregatesample'
+                        type: array
+                    type: object
+                  type: array
+                handle:
+                  description: Handle of the collection unit.
+                  nullable: true
+                  type: string
+              type: object
+            type: array
+          latitudenorth:
+            nullable: true
+            type: number
+          latitudesouth:
+            nullable: true
+            type: number
+          longitudeeast:
+            nullable: true
+            type: number
+          longitudewest:
+            nullable: true
+            type: number
+          siteid:
+            type: integer
+          sitename:
+            nullable: true
+            type: string
+        type: object
+      type: array
   type: object
-aggregatesampleage:
-  allOf:
-    - $ref: '#/components/schemas/aggregatesample'
-    - description: >-
-        An aggregate sample with its age in the chronology of the aggregate dataset. The age fields are
-        null for samples of an aggregate dataset that has no chronology.
-      properties:
-        age:
-          nullable: true
-          type: number
-        ageolder:
-          nullable: true
-          type: number
-        ageyounger:
-          nullable: true
-          type: number
-        chronologyid:
-          nullable: true
-          type: integer
-        chronologyname:
-          description: Name of the chronology of the aggregate dataset.
-          nullable: true
-          type: string
-        sampleageid:
-          nullable: true
-          type: integer
-      type: object
+aggregatedatasetsamplesages:
+  description: >-
+    As aggregatedatasetsamples, with the ages of each sample.
+  properties:
+    aggregatedatasetid:
+      description: Identifier of the aggregate dataset.
+      type: integer
+    aggregatedatasetname:
+      description: Name of the aggregate dataset.
+      type: string
+    aggregateordertypeid:
+      description: Identifier of the order type of the aggregate dataset.
+      nullable: true
+      type: integer
+    sites:
+      description: The sites that have samples in the aggregate dataset (in the requested page).
+      items:
+        properties:
+          altitude:
+            description: Site altitude, in metres.
+            nullable: true
+            type: integer
+          collectionunits:
+            items:
+              properties:
+                collectionunitid:
+                  type: integer
+                collunitname:
+                  description: Name of the collection unit.
+                  nullable: true
+                  type: string
+                datasets:
+                  items:
+                    properties:
+                      datasetid:
+                        type: integer
+                      samples:
+                        items:
+                          $ref: '#/components/schemas/aggregatesamplewithages'
+                        type: array
+                    type: object
+                  type: array
+                handle:
+                  description: Handle of the collection unit.
+                  nullable: true
+                  type: string
+              type: object
+            type: array
+          latitudenorth:
+            nullable: true
+            type: number
+          latitudesouth:
+            nullable: true
+            type: number
+          longitudeeast:
+            nullable: true
+            type: number
+          longitudewest:
+            nullable: true
+            type: number
+          siteid:
+            type: integer
+          sitename:
+            nullable: true
+            type: string
+        type: object
+      type: array
+  type: object
 aggregatesampleresponse:
   properties:
     data:
       items:
-        $ref: '#/components/schemas/aggregatesample'
+        $ref: '#/components/schemas/aggregatedatasetsamples'
       type: array
     message:
       $ref: '#/components/schemas/message'
@@ -100,7 +198,7 @@ aggregatesampleageresponse:
   properties:
     data:
       items:
-        $ref: '#/components/schemas/aggregatesampleage'
+        $ref: '#/components/schemas/aggregatedatasetsamplesages'
       type: array
     message:
       $ref: '#/components/schemas/message'
