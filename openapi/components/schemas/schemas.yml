@@ -21,7 +21,10 @@ aggregatesample:
       type: integer
   type: object
 aggregatesampleage:
-  description: The age of a sample in a chronology of the aggregate dataset.
+  description: >-
+    The age of a sample in a chronology of the aggregate dataset. The aggregate dataset has its own chronology
+    (`aggregatechronid`, `aggregatechronname`); the age itself comes from the chronology of the sample
+    (`chronologyid`, `chronologyname`), which can have a different name.
   properties:
     age:
       nullable: true
@@ -32,11 +35,21 @@ aggregatesampleage:
     ageyounger:
       nullable: true
       type: number
+    aggregatechronid:
+      description: Identifier of the chronology of the aggregate dataset.
+      type: integer
+    aggregatechronname:
+      description: Name of the chronology of the aggregate dataset.
+      nullable: true
+      type: string
     chronologyid:
+      description: >-
+        Identifier of the chronology of the sample that the age comes from, see
+        /v2.0/data/chronologies/{chronologyid}.
       nullable: true
       type: integer
     chronologyname:
-      description: Name of the chronology of the aggregate dataset.
+      description: Name of the chronology of the sample that the age comes from.
       nullable: true
       type: string
     sampleageid:

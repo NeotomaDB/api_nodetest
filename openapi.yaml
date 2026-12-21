@@ -888,7 +888,10 @@ components:
           type: integer
       type: object
     aggregatesampleage:
-      description: The age of a sample in a chronology of the aggregate dataset.
+      description: >-
+        The age of a sample in a chronology of the aggregate dataset. The aggregate dataset has its own chronology
+        (`aggregatechronid`, `aggregatechronname`); the age itself comes from the chronology of the sample
+        (`chronologyid`, `chronologyname`), which can have a different name.
       properties:
         age:
           nullable: true
@@ -899,11 +902,21 @@ components:
         ageyounger:
           nullable: true
           type: number
+        aggregatechronid:
+          description: Identifier of the chronology of the aggregate dataset.
+          type: integer
+        aggregatechronname:
+          description: Name of the chronology of the aggregate dataset.
+          nullable: true
+          type: string
         chronologyid:
+          description: >-
+            Identifier of the chronology of the sample that the age comes from, see
+            /v2.0/data/chronologies/{chronologyid}.
           nullable: true
           type: integer
         chronologyname:
-          description: Name of the chronology of the aggregate dataset.
+          description: Name of the chronology of the sample that the age comes from.
           nullable: true
           type: string
         sampleageid:
@@ -3508,11 +3521,13 @@ paths:
         dataset. Each holds its sites, each site its collection units, each collection unit its datasets, and each
         dataset its samples (`analysisunitid` is per sample), so that the aggregate dataset's name and order type, and
         the site and collection unit information, are given once. Each sample has a list `ages`: its age in each
-        chronology of the aggregate dataset (`age`, `ageolder`, `ageyounger`, `chronologyid`, `chronologyname`,
-        `sampleageid`). The list is empty when the aggregate dataset has no chronology. `limit` (default 25, at most
-        10000) and `offset` count samples, in order of aggregate dataset and sample, so the samples of one site or
-        dataset can continue on the next page; a page with fewer samples than `limit` is the last page. A `limit` or
-        `offset` that is not an integer in range is answered with HTTP 400.
+        chronology of the aggregate dataset (`age`, `ageolder`, `ageyounger`, `sampleageid`). `aggregatechronid` and
+        `aggregatechronname` identify the chronology of the aggregate dataset, while `chronologyid` and `chronologyname`
+        identify the chronology of the sample that the age comes from, which can have a different name. The list is
+        empty when the aggregate dataset has no chronology. `limit` (default 25, at most 10000) and `offset` count
+        samples, in order of aggregate dataset and sample, so the samples of one site or dataset can continue on the
+        next page; a page with fewer samples than `limit` is the last page. A `limit` or `offset` that is not an integer
+        in range is answered with HTTP 400.
       parameters:
         - $ref: '#/components/parameters/aggdatasetnameQuery'
         - $ref: '#/components/parameters/limitParam'
@@ -3537,10 +3552,12 @@ paths:
         each collection unit its datasets, and each dataset its samples (`analysisunitid` is per sample), so that the
         aggregate dataset's name and order type, and the site and collection unit information, are given once. Each
         sample has a list `ages`: its age in each chronology of the aggregate dataset (`age`, `ageolder`, `ageyounger`,
-        `chronologyid`, `chronologyname`, `sampleageid`). The list is empty when the aggregate dataset has no
-        chronology. `limit` (default 25, at most 10000) and `offset` count samples, in order of aggregate dataset and
-        sample, so the samples of one site or dataset can continue on the next page; a page with fewer samples than
-        `limit` is the last page. A `limit` or `offset` that is not an integer in range is answered with HTTP 400.
+        `sampleageid`). `aggregatechronid` and `aggregatechronname` identify the chronology of the aggregate dataset,
+        while `chronologyid` and `chronologyname` identify the chronology of the sample that the age comes from, which
+        can have a different name. The list is empty when the aggregate dataset has no chronology. `limit` (default 25,
+        at most 10000) and `offset` count samples, in order of aggregate dataset and sample, so the samples of one site
+        or dataset can continue on the next page; a page with fewer samples than `limit` is the last page. A `limit` or
+        `offset` that is not an integer in range is answered with HTTP 400.
       parameters:
         - $ref: '#/components/parameters/aggdatasetidPath'
         - $ref: '#/components/parameters/limitParam'

@@ -121,6 +121,8 @@ function nest(rows) {
     if (r.sampleageid !== null) {
       sample.ages.push({
         sampleageid: r.sampleageid,
+        aggregatechronid: r.aggregatechronid,
+        aggregatechronname: r.aggregatechronname,
         chronologyid: r.chronologyid,
         chronologyname: r.chronologyname,
         age: r.age,

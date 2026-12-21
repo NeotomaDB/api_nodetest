@@ -24,8 +24,8 @@ const siteKeys = ['siteid', 'sitename', 'altitude', 'latitudenorth',
 const unitKeys = ['collectionunitid', 'collunitname', 'handle', 'datasets'];
 const datasetKeys = ['datasetid', 'samples'];
 const sampleKeys = ['sampleid', 'analysisunitid', 'ages'];
-const ageKeys = ['sampleageid', 'chronologyid', 'chronologyname', 'age',
-  'ageolder', 'ageyounger'];
+const ageKeys = ['sampleageid', 'aggregatechronid', 'aggregatechronname',
+  'chronologyid', 'chronologyname', 'age', 'ageolder', 'ageyounger'];
 
 /**
  * Every sample of a response, with the aggregate dataset it belongs to.
@@ -179,6 +179,7 @@ describe('Samples of aggregate datasets, by name:', function() {
       for (const {sample} of flatten(res.body.data)) {
         expect(sample.ages).to.have.length(1);
         expect(sample.ages[0].age).to.be.a('number');
+        expect(sample.ages[0].aggregatechronname).to.be.a('string');
         expect(sample.ages[0].chronologyname).to.be.a('string');
       }
     });
@@ -269,7 +270,8 @@ describe('Ages of the samples of an aggregate dataset:', function() {
             for (const {sample} of all) {
               expect(sample.ages).to.have.length(1);
               expect(sample.ages[0].age).to.be.a('number');
-              expect(sample.ages[0].chronologyname).to.be.a('string');
+              expect(sample.ages[0].aggregatechronname).to.be.a('string');
+        expect(sample.ages[0].chronologyname).to.be.a('string');
               // The bounds are optional: most aggregates only have the age.
               const {ageolder, ageyounger} = sample.ages[0];
               if (ageolder !== null && ageyounger !== null) {
@@ -279,6 +281,28 @@ describe('Ages of the samples of an aggregate dataset:', function() {
           });
     });
   }
+
+  // The aggregate has its own chronology ("Surface Sample"); each age comes from
+  // the sample's own chronology ("Collection date"). Both are given, by id and name.
+  it('aggregate 7: the aggregate chronology and the sample chronology differ.', function() {
+    return api.get(base + '7/samples?limit=5').expect(200).then((res) => {
+      for (const {sample} of flatten(res.body.data)) {
+        const age = sample.ages[0];
+        expect(age.aggregatechronid).to.be.a('number');
+        expect(age.aggregatechronname).to.equal('Surface Sample');
+        expect(age.chronologyid).to.be.a('number');
+        expect(age.chronologyname).to.equal('Collection date');
+      }
+    });
+  });
+
+  it('aggregate 11: one aggregate chronology, a different chronologyid per sample.', function() {
+    return api.get(base + '11/samples?limit=10000').expect(200).then((res) => {
+      const ages = flatten(res.body.data).map((x) => x.sample.ages[0]);
+      expect(new Set(ages.map((a) => a.aggregatechronid)).size).to.equal(1);
+      expect(new Set(ages.map((a) => a.chronologyid)).size).to.equal(ages.length);
+    });
+  });
 
   it('limit counts samples, not sample and age pairs.', function() {
     return api.get(base + '11/samples?limit=7').expect(200)

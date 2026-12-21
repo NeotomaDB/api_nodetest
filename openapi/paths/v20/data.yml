@@ -265,8 +265,10 @@
       units, each collection unit its datasets, and each dataset its samples (`analysisunitid` is per sample), so that
       the aggregate dataset's name and order type, and the site and collection unit information, are given once.
       Each sample has a list `ages`: its age in each chronology of the aggregate dataset (`age`, `ageolder`,
-      `ageyounger`, `chronologyid`, `chronologyname`, `sampleageid`). The list is empty when the aggregate dataset
-      has no chronology.
+      `ageyounger`, `sampleageid`). `aggregatechronid` and `aggregatechronname` identify the chronology of the
+      aggregate dataset, while `chronologyid` and `chronologyname` identify the chronology of the sample that the
+      age comes from, which can have a different name. The list is empty when the aggregate dataset has no
+      chronology.
       `limit` (default 25, at most 10000) and `offset` count samples, in order of aggregate dataset and sample, so the
       samples of one site or dataset can continue on the next page; a page with fewer samples than `limit` is the last
       page. A `limit` or `offset` that is not an integer in range is answered with HTTP 400.
@@ -295,8 +297,10 @@
       units, each collection unit its datasets, and each dataset its samples (`analysisunitid` is per sample), so that
       the aggregate dataset's name and order type, and the site and collection unit information, are given once.
       Each sample has a list `ages`: its age in each chronology of the aggregate dataset (`age`, `ageolder`,
-      `ageyounger`, `chronologyid`, `chronologyname`, `sampleageid`). The list is empty when the aggregate dataset
-      has no chronology.
+      `ageyounger`, `sampleageid`). `aggregatechronid` and `aggregatechronname` identify the chronology of the
+      aggregate dataset, while `chronologyid` and `chronologyname` identify the chronology of the sample that the
+      age comes from, which can have a different name. The list is empty when the aggregate dataset has no
+      chronology.
       `limit` (default 25, at most 10000) and `offset` count samples, in order of aggregate dataset and sample, so the
       samples of one site or dataset can continue on the next page; a page with fewer samples than `limit` is the last
       page. A `limit` or `offset` that is not an integer in range is answered with HTTP 400.
