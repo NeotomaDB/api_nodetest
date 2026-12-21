@@ -3,6 +3,110 @@ address:
   example: 550 N Park St, Madison WI, USA
   nullable: true
   type: string
+aggregatesample:
+  description: >-
+    One sample of an aggregate dataset, with the collection unit and site it comes from.
+  properties:
+    aggregatedatasetid:
+      description: Identifier of the aggregate dataset.
+      type: integer
+    aggregatedatasetname:
+      description: Name of the aggregate dataset.
+      type: string
+    aggregateordertypeid:
+      description: Identifier of the order type of the aggregate dataset.
+      nullable: true
+      type: integer
+    altitude:
+      description: Site altitude, in metres.
+      nullable: true
+      type: integer
+    analysisunitid:
+      description: Identifier of the analysis unit of the sample.
+      nullable: true
+      type: integer
+    collectionunitid:
+      type: integer
+    collunitname:
+      description: Name of the collection unit.
+      nullable: true
+      type: string
+    datasetid:
+      description: Identifier of the dataset the sample belongs to.
+      type: integer
+    handle:
+      description: Handle of the collection unit.
+      nullable: true
+      type: string
+    latitudenorth:
+      nullable: true
+      type: number
+    latitudesouth:
+      nullable: true
+      type: number
+    longitudeeast:
+      nullable: true
+      type: number
+    longitudewest:
+      nullable: true
+      type: number
+    sampleid:
+      type: integer
+    siteid:
+      type: integer
+    sitename:
+      nullable: true
+      type: string
+  type: object
+aggregatesampleage:
+  allOf:
+    - $ref: '#/components/schemas/aggregatesample'
+    - description: >-
+        An aggregate sample with its age in the chronology of the aggregate dataset. The age fields are
+        null for samples of an aggregate dataset that has no chronology.
+      properties:
+        age:
+          nullable: true
+          type: number
+        ageolder:
+          nullable: true
+          type: number
+        ageyounger:
+          nullable: true
+          type: number
+        chronologyid:
+          nullable: true
+          type: integer
+        chronologyname:
+          description: Name of the chronology of the aggregate dataset.
+          nullable: true
+          type: string
+        sampleageid:
+          nullable: true
+          type: integer
+      type: object
+aggregatesampleresponse:
+  properties:
+    data:
+      items:
+        $ref: '#/components/schemas/aggregatesample'
+      type: array
+    message:
+      $ref: '#/components/schemas/message'
+    status:
+      $ref: '#/components/schemas/status'
+  type: object
+aggregatesampleageresponse:
+  properties:
+    data:
+      items:
+        $ref: '#/components/schemas/aggregatesampleage'
+      type: array
+    message:
+      $ref: '#/components/schemas/message'
+    status:
+      $ref: '#/components/schemas/status'
+  type: object
 ageold:
   description: For records where the ages are obtained from a model, or have an assigned range, `ageold` represents the older bound of the age range.
   example: 1000

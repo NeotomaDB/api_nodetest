@@ -1,0 +1,102 @@
+'use strict';
+
+const {sql, badRequest} = require('../../../src/neotomaapi.js');
+
+const samplessql = sql('../v2.0/helpers/aggregatedatasets/aggregatesamples.sql');
+const samplesagessql = sql('../v2.0/helpers/aggregatedatasets/aggregatesamplesages.sql');
+
+const DEFAULT_LIMIT = 25;
+const MAX_LIMIT = 10000;
+const MAX_NAME = 200;
+
+/**
+ * Read a non-negative integer query parameter.
+ * @param {*} value The value from req.query.
+ * @param {number} fallback Used when the parameter is absent.
+ * @param {number} min Smallest accepted value.
+ * @param {number} max Largest accepted value.
+ * @return {number|null} The integer, or null when it is not valid.
+ */
+function intQuery(value, fallback, min, max) {
+  if (typeof value === 'undefined') return fallback;
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) return null;
+  const n = Number(value);
+  return (n >= min && n <= max) ? n : null;
+}
+
+/**
+ * Escape LIKE wildcards, so a name is only ever matched as plain text.
+ * @param {string} x The text typed by the user.
+ * @return {string} The text with backslash, percent and underscore escaped.
+ */
+function escapeLike(x) {
+  return x.replace(/[\\%_]/g, '\\$&');
+}
+
+/**
+ * Build the query parameters of a samples request, or answer 400.
+ * @param {object} req Express request. Either `params.aggdatasetid` (ids) or
+ * `query.aggdatasetname` (name) selects the aggregate datasets.
+ * @param {object} res Express response, used only to send a 400.
+ * @param {boolean} byId True for the /{aggdatasetid}/samples routes.
+ * @return {array|null} [ids, name, limit, offset], or null once 400 is sent.
+ */
+function samplesParams(req, res, byId) {
+  const limit = intQuery(req.query.limit, DEFAULT_LIMIT, 1, MAX_LIMIT);
+  if (limit === null) {
+    badRequest(res, 'limit must be an integer between 1 and ' + MAX_LIMIT + '.');
+    return null;
+  }
+  const offset = intQuery(req.query.offset, 0, 0, Number.MAX_SAFE_INTEGER);
+  if (offset === null) {
+    badRequest(res, 'offset must be an integer of 0 or more.');
+    return null;
+  }
+  if (byId) {
+    // integerParam (router.param) already checked the list.
+    const ids = String(req.params.aggdatasetid).split(',').map(Number);
+    return [ids, null, limit, offset];
+  }
+  const name = req.query.aggdatasetname;
+  if (typeof name !== 'string' || name.trim() === '' || name.length > MAX_NAME) {
+    badRequest(res, 'aggdatasetname is required: a text of 1 to ' + MAX_NAME +
+      ' characters.');
+    return null;
+  }
+  return [null, escapeLike(name.trim()), limit, offset];
+}
+
+/**
+ * Return the samples of aggregate datasets, one row per sample.
+ * @param {string} query The SQL to run.
+ * @param {boolean} byId True when the aggregate datasets are chosen by id.
+ * @return {function} An Express handler.
+ */
+function samplesHandler(query, byId) {
+  return function(req, res) {
+    const params = samplesParams(req, res, byId);
+    if (params === null) return;
+    req.app.locals.db.any(query, params)
+        .then(function(data) {
+          res.status(200)
+              .json({
+                status: 'success',
+                data: data,
+                message: 'Retrieved aggregate dataset samples',
+              });
+        })
+        .catch(function(err) {
+          res.status(500)
+              .json({
+                status: 'failure',
+                data: null,
+                message: err.message,
+              });
+        });
+  };
+}
+
+module.exports.samplesbyname = samplesHandler(samplessql, false);
+module.exports.samplesbyid = samplesHandler(samplessql, true);
+module.exports.samplesagesbyname = samplesHandler(samplesagessql, false);
+module.exports.samplesagesbyid = samplesHandler(samplesagessql, true);
