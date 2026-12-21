@@ -513,8 +513,8 @@
       - v2.0
 /v2.0/data/frozen/{datasetid}:
   get:
-    description: Returns the full metadata for a Neotoma record as it was when the
-      DOI was minted.
+    description: Returns the full metadata for a Neotoma record as it was at its
+      most recent DOI freeze.
     parameters:
       - $ref: '#/components/parameters/datasetidPath'
     responses:
